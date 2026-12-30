@@ -7,8 +7,8 @@ const logic = fs
   .replace(/^export /gm, "");
 const credential = {
   httpHeaderAuth: {
-    id: "relaydesk-internal",
-    name: "RelayDesk internal service",
+    id: "deskhand-internal",
+    name: "Deskhand internal service",
   },
 };
 const nodes = [],
@@ -100,7 +100,7 @@ function model(name, chain, x, y) {
     name,
     "@n8n/n8n-nodes-langchain.lmChatOllama",
     {
-      model: '={{ $env.RELAYDESK_OLLAMA_MODEL || "llama3.2:3b" }}',
+      model: '={{ $env.DESKHAND_OLLAMA_MODEL || "llama3.2:3b" }}',
       options: {
         temperature: 0,
         numPredict: 650,
@@ -114,7 +114,7 @@ function model(name, chain, x, y) {
     1,
     {
       credentials: {
-        ollamaApi: { id: "relaydesk-ollama", name: "RelayDesk local Ollama" },
+        ollamaApi: { id: "deskhand-ollama", name: "Deskhand local Ollama" },
       },
     },
   );
@@ -263,7 +263,7 @@ node(
   "n8n-nodes-base.webhook",
   {
     httpMethod: "POST",
-    path: "relaydesk-intake",
+    path: "deskhand-intake",
     authentication: "jwtAuth",
     responseMode: "responseNode",
     options: {},
@@ -274,11 +274,11 @@ node(
   {
     credentials: {
       jwtAuth: {
-        id: "relaydesk-ingress-jwt",
-        name: "RelayDesk short-lived ingress",
+        id: "deskhand-ingress-jwt",
+        name: "Deskhand short-lived ingress",
       },
     },
-    webhookId: "relaydesk-intake",
+    webhookId: "deskhand-intake",
   },
 );
 code(
@@ -416,7 +416,7 @@ for (const [a, b, i] of [
   edge(a, b, i || 0);
 sticky(
   "Start here",
-  "## RelayDesk · intake and specialist agents\nCore orchestration lives on this canvas. Demo mode uses rules; Live mode calls three native LangChain/Ollama specialist chains. Model outputs never execute actions.\n\nImport credentials with the setup script; do not paste secrets into nodes.",
+  "## Deskhand · intake and specialist agents\nCore orchestration lives on this canvas. Demo mode uses rules; Live mode calls three native LangChain/Ollama specialist chains. Model outputs never execute actions.\n\nImport credentials with the setup script; do not paste secrets into nodes.",
   0,
   -160,
   560,
@@ -431,8 +431,8 @@ sticky(
   260,
 );
 exportFlow(
-  "RelayDeskIntake01",
-  "RelayDesk · intake and specialist agents",
+  "DeskhandIntake01",
+  "Deskhand · intake and specialist agents",
   "01-intake.json",
 );
 
@@ -441,7 +441,7 @@ node(
   "n8n-nodes-base.webhook",
   {
     httpMethod: "POST",
-    path: "relaydesk-handoff",
+    path: "deskhand-handoff",
     authentication: "jwtAuth",
     responseMode: "responseNode",
     options: {},
@@ -452,11 +452,11 @@ node(
   {
     credentials: {
       jwtAuth: {
-        id: "relaydesk-ingress-jwt",
-        name: "RelayDesk short-lived ingress",
+        id: "deskhand-ingress-jwt",
+        name: "Deskhand short-lived ingress",
       },
     },
-    webhookId: "relaydesk-handoff",
+    webhookId: "deskhand-handoff",
   },
 );
 http(
@@ -522,8 +522,8 @@ sticky(
   260,
 );
 exportFlow(
-  "RelayDeskHandoff1",
-  "RelayDesk · approved support handoff",
+  "DeskhandHandoff1",
+  "Deskhand · approved support handoff",
   "02-handoff.json",
 );
 
@@ -541,7 +541,7 @@ node(
 );
 code(
   "Convert email to request",
-  'return emailRequests($input.all(),$env.RELAYDESK_MAILBOX_NAMESPACE || "support-inbox");',
+  'return emailRequests($input.all(),$env.DESKHAND_MAILBOX_NAMESPACE || "support-inbox");',
   270,
   240,
 );
@@ -564,14 +564,14 @@ sticky(
 edge("Support mailbox", "Convert email to request");
 edge("Convert email to request", "Send through core workflow");
 exportFlow(
-  "RelayDeskEmail01",
-  "RelayDesk · optional email intake",
+  "DeskhandEmail01",
+  "Deskhand · optional email intake",
   "03-email-optional.json",
 );
-node('Website connection probe','n8n-nodes-base.webhook',{httpMethod:'POST',path:'relaydesk-status',authentication:'jwtAuth',responseMode:'responseNode',options:{}},0,200,2,{credentials:{jwtAuth:{id:'relaydesk-ingress-jwt',name:'RelayDesk short-lived ingress'}},webhookId:'relaydesk-status'});
-code('Verify orchestrator','return [{json:{status:"connected",orchestrator:"n8n",workflow_id:String($workflow.id),execution_id:String($execution.id),checked_at:new Date().toISOString(),model:$env.RELAYDESK_OLLAMA_MODEL || "llama3.2:3b",protocol:"relaydesk-v2"}}];',260,200);
+node('Website connection probe','n8n-nodes-base.webhook',{httpMethod:'POST',path:'deskhand-status',authentication:'jwtAuth',responseMode:'responseNode',options:{}},0,200,2,{credentials:{jwtAuth:{id:'deskhand-ingress-jwt',name:'Deskhand short-lived ingress'}},webhookId:'deskhand-status'});
+code('Verify orchestrator','return [{json:{status:"connected",orchestrator:"n8n",workflow_id:String($workflow.id),execution_id:String($execution.id),checked_at:new Date().toISOString(),model:$env.DESKHAND_OLLAMA_MODEL || "llama3.2:3b",protocol:"deskhand-v2"}}];',260,200);
 node('Return authenticated handshake','n8n-nodes-base.respondToWebhook',{respondWith:'json',responseBody:'={{ $json }}',options:{}},520,200,1.4);
 edge('Website connection probe','Verify orchestrator');edge('Verify orchestrator','Return authenticated handshake');
 sticky('Actual website connection','## Authenticated website handshake\nThe website and its worker use expiring JWTs. This read-only workflow proves that the configured n8n webhook is published and reachable; it does not imply the state of another workflow. Actual processing stages and execution IDs come from the intake workflow.',0,-130,700,230);
-exportFlow('RelayDeskStatus01','RelayDesk · website connection check','04-status.json');
+exportFlow('DeskhandStatus01','Deskhand · website connection check','04-status.json');
 console.log("Generated 4 n8n workflows from tested shared logic.");

@@ -12,7 +12,7 @@ def run(base, live):
         health = client.post('/api/integrations/check', json={})
         health.raise_for_status()
         system = health.json()
-        assert system['n8n'] and system['handshake']['protocol'] == 'relaydesk-v2'
+        assert system['n8n'] and system['handshake']['protocol'] == 'deskhand-v2'
         assert system['jobs']['worker_online']
         records=[]
         for mode in (['demo','live'] if live else ['demo']):

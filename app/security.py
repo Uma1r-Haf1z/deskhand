@@ -22,5 +22,5 @@ def sanitize_fields(body):
 def webhook_envelope(body, key):
     payload = sanitize_fields(body)
     issued = int(time.time())
-    token = jwt.encode({"sub": "relaydesk-service", "iat": issued, "exp": issued + 30, "jti": uuid4().hex}, key, algorithm="HS256")
+    token = jwt.encode({"sub": "deskhand-service", "iat": issued, "exp": issued + 30, "jti": uuid4().hex}, key, algorithm="HS256")
     return payload, {"Authorization": "Bearer " + token}

@@ -22,7 +22,7 @@ class Operations:
             async def probe():
                 try:
                     async with httpx.AsyncClient(timeout=4) as client:
-                        result = await invoke_n8n(self.settings, "relaydesk-status", {}, client)
+                        result = await invoke_n8n(self.settings, "deskhand-status", {}, client)
                         return result.get("status") == "connected", result
                 except (httpx.HTTPError, ValueError, RuntimeError):
                     return False, {}

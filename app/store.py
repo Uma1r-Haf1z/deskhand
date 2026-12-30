@@ -120,7 +120,7 @@ class Store:
     def create(self, payload):
         signature = json.dumps({k: payload[k] for k in ("text", "location", "requester", "channel", "mode")}, sort_keys=True)
         fingerprint = hashlib.sha256(signature.encode()).hexdigest()
-        ticket_id, timestamp = "RD-" + uuid4().hex[:8].upper(), now()
+        ticket_id, timestamp = "DH-" + uuid4().hex[:8].upper(), now()
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             prior = db.execute("SELECT * FROM tickets WHERE request_id=?", (payload["request_id"],)).fetchone()

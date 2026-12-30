@@ -1,12 +1,12 @@
-# RelayDesk 2.0 — Data Flow Diagrams (DFD)
+# Deskhand 2.0 — Data Flow Diagrams (DFD)
 
-This document defines the **Level 0 (Context)**, **Level 1 (System Overview)**, and **Level 2 (Process Decomposition)** Data Flow Diagrams for **RelayDesk 2.0**, along with its data stores and trust boundaries.
+This document defines the **Level 0 (Context)**, **Level 1 (System Overview)**, and **Level 2 (Process Decomposition)** Data Flow Diagrams for **Deskhand 2.0**, along with its data stores and trust boundaries.
 
 ---
 
 ## Level 0 DFD — Context Diagram
 
-The context diagram shows all external entities interacting with the RelayDesk 2.0 system boundary.
+The context diagram shows all external entities interacting with the Deskhand 2.0 system boundary.
 
 ```mermaid
 flowchart LR
@@ -15,7 +15,7 @@ flowchart LR
     LLM["Local Ollama LLM (llama3.2:3b)"]
     Mail["Optional IMAP Mailbox"]
 
-    Sys(("0.0<br/>RelayDesk 2.0<br/>Support Operations System"))
+    Sys(("0.0<br/>Deskhand 2.0<br/>Support Operations System"))
 
     Emp -->|"Text or dictated IT issue<br/>(location, requester, mode)"| Sys
     Sys -->|"Live job stage updates,<br/>reviewed response & TTS audio"| Emp
@@ -33,7 +33,7 @@ flowchart LR
 
 ## Level 1 DFD — System Decomposition
 
-The Level 1 DFD decomposes **RelayDesk 2.0** into seven core processes and four persistent SQLite data stores.
+The Level 1 DFD decomposes **Deskhand 2.0** into seven core processes and four persistent SQLite data stores.
 
 ```mermaid
 flowchart TB
@@ -109,7 +109,7 @@ flowchart LR
     P36(("3.6<br/>Deterministic<br/>Policy Guard"))
     P37(("3.7<br/>Persist Review<br/>Ticket"))
 
-    W -->|"POST /webhook/relaydesk-intake<br/>(HS256 JWT)"| P31
+    W -->|"POST /webhook/deskhand-intake<br/>(HS256 JWT)"| P31
     P31 -->|"Validated text, flags,<br/>mode (demo / live)"| P32
     P31 -.->|"stage: classifying"| Jobs
 
@@ -180,7 +180,7 @@ flowchart LR
 | **Local Ollama LLM** | Provides local inference (`llama3.2:3b`) for Classifier, Resolution, and Reviewer n8n AI Agents in Live mode. | Untrusted output (schema-validated, citation-checked, policy-guarded). |
 | **Optional IMAP Mailbox** | Optional disabled-by-default email intake (`03-email-optional.json`). | Untrusted input (no verified location; always blocked pending review). |
 
-### Persistent Data Stores (SQLite WAL — `/data/relaydesk.db`)
+### Persistent Data Stores (SQLite WAL — `/data/deskhand.db`)
 | Store | Tables | Responsibility |
 |---|---|---|
 | **D1: Jobs & Job Events** | `jobs`, `job_events`, `workers` | Durable async dispatch queue, lease tokens, worker heartbeats, bounded retry schedule, and live stage event history. |

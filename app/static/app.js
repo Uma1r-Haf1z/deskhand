@@ -104,7 +104,7 @@ async function api(url, options = {}) {
       ...options,
       headers: {
         "Content-Type": "application/json",
-        "X-Portal-Key": sessionStorage.getItem("relaydesk-key") || "",
+        "X-Portal-Key": sessionStorage.getItem("deskhand-key") || "",
         ...options.headers,
       },
     });
@@ -232,8 +232,8 @@ function renderAutomations(){
  const h=state.health,metrics=h.jobs||{},index=h.retrieval_stats||{};
  const cards=[['workflow','n8n orchestration',h.n8n?'Connected':'Not verified',h.n8n, h.n8n?`Authenticated handshake · execution ${h.handshake?.execution_id||''}`:'Test the published connection workflow.'],['clock','Durable worker',metrics.worker_online?'Online':'Offline',metrics.worker_online,`${(metrics.counts?.queued||0)+(metrics.counts?.retrying||0)} queued · ${metrics.counts?.running||0} running`],['other','Local model',h.model_ready?'Available':h.ollama?'Not installed':'Offline',h.model_ready,h.model||'Ollama'],['book','Knowledge index',`${index.chunks||0} chunks`,true,`Revision ${index.revision||0} · ${index.cache_hits||0} query cache hits`]];
  $('#connection-grid').innerHTML=cards.map(([ic,title,status,up,detail])=>`<article class="connection-card"><div class="connection-head"><h3>${title}</h3>${icon(ic)}</div><div class="connection-status ${up?'healthy':'offline'}">${e(status)}</div><p>${e(detail)}</p></article>`).join('');
- const descriptions={RelayDeskIntake01:'Three native specialist agents, cached RAG, policy validation and durable stage callbacks. Requests become review tickets.',RelayDeskHandoff1:'Read approved outbox events and record idempotent support receipts. Approval remains an operator decision.',RelayDeskEmail01:'Optional mailbox intake using the same support workflow. Mailbox credentials and publication are required.',RelayDeskStatus01:'An authenticated website-to-n8n handshake. This verifies this endpoint; it does not imply other workflows are published.'};
- const formatFlowTitle=name=>{const clean=name.replace('RelayDesk · ','');return clean?clean[0].toUpperCase()+clean.slice(1):name;};
+ const descriptions={DeskhandIntake01:'Three native specialist agents, cached RAG, policy validation and durable stage callbacks. Requests become review tickets.',DeskhandHandoff1:'Read approved outbox events and record idempotent support receipts. Approval remains an operator decision.',DeskhandEmail01:'Optional mailbox intake using the same support workflow. Mailbox credentials and publication are required.',DeskhandStatus01:'An authenticated website-to-n8n handshake. This verifies this endpoint; it does not imply other workflows are published.'};
+ const formatFlowTitle=name=>{const clean=name.replace('Deskhand · ','');return clean?clean[0].toUpperCase()+clean.slice(1):name;};
  $('#workflow-library').innerHTML=(h.workflows||[]).map(flow=>`<article class="panel automation-card"><span class="automation-icon ${flow.optional?'amber':'violet'}">${icon(flow.optional?'mail':'workflow')}</span><h2>${e(formatFlowTitle(flow.name))}</h2><p>${e(descriptions[flow.id]||'Configured n8n workflow template.')}</p>${tag(flow.id===h.handshake?.workflow_id&&h.n8n?'Handshake verified':flow.optional?'Optional · setup required':'Configured core template',flow.id===h.handshake?.workflow_id&&h.n8n?'mint':'neutral')}<div class="workflow-meta"><span>${flow.nodes} nodes</span><span>${flow.agents} agents</span><span>rev ${e(flow.revision)}</span></div><a class="workflow-link" href="${e(flow.editor_url)}" target="_blank" rel="noopener">Open in n8n ${icon('external')}</a></article>`).join('')||empty('Workflow templates are unavailable.','Check the service deployment and try refreshing.','workflow');
  $('#jobs-count').textContent=`${state.jobs.length} recent jobs`;
  $('#jobs-list').innerHTML=state.jobs.length?state.jobs.map(j=>`<div class="job-row"><span class="job-marker ${e(j.state)}"></span><div><strong>${e(j.summary)}</strong><small>${e(j.id)} · ${e(stageLabels[j.stage]||j.stage)} · attempt ${j.attempts}/${j.max_attempts}${j.execution_id?' · n8n '+e(j.execution_id):''}</small>${j.error?`<small class="job-error">${e(j.error)}</small>`:''}</div>${tag(jobLabels[j.state]||j.state,j.state==='completed'?'mint':j.state==='failed'?'rose':'violet')}<div class="job-actions">${j.ticket_id?`<button class="text-button" data-ticket="${e(j.ticket_id)}">View request</button>`:''}${j.state==='failed'?`<button class="text-button" data-retry-job="${e(j.id)}">Retry</button>`:''}<button class="text-button" data-job="${e(j.id)}">Timeline</button></div></div>`).join(''):empty('No background jobs yet.','Submit a new request to start the durable pipeline.','workflow');
@@ -476,7 +476,7 @@ $("#access-form").addEventListener("submit", async (ev) => {
   }
   const button = $('button[type="submit"]', ev.currentTarget);
   button.disabled = true;
-  sessionStorage.setItem("relaydesk-key", key);
+  sessionStorage.setItem("deskhand-key", key);
   try {
     if (await refresh(false, false)) {
       $("#access-dialog").close();
@@ -491,7 +491,7 @@ $("#access-form").addEventListener("submit", async (ev) => {
   }
 });
 $("#clear-access-key").addEventListener("click", () => {
-  sessionStorage.removeItem("relaydesk-key");
+  sessionStorage.removeItem("deskhand-key");
   $("#portal-access-key").value = "";
   $("#access-dialog").close();
   toast("Portal key cleared for this browser session.");
@@ -716,7 +716,7 @@ $("#export-button").addEventListener("click", async () => {
       ),
       a = document.createElement("a");
     a.href = url;
-    a.download = `relaydesk-workspace-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `deskhand-workspace-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast(

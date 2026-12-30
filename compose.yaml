@@ -1,25 +1,25 @@
-name: relaydesk
+name: deskhand
 services:
   desk:
     build: .
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${RELAYDESK_PORT:-18080}:8000"
+      - "127.0.0.1:${DESKHAND_PORT:-18080}:8000"
     environment:
-      RELAYDESK_DB_PATH: /data/relaydesk.db
-      RELAYDESK_INTERNAL_KEY: ${RELAYDESK_INTERNAL_KEY:?Run the setup script first}
-      RELAYDESK_PORTAL_KEY: ${RELAYDESK_PORTAL_KEY:-}
-      RELAYDESK_N8N_URL: http://n8n:5678
-      RELAYDESK_EDITOR_URL: http://localhost:${RELAYDESK_N8N_PORT:-15678}
-      RELAYDESK_OLLAMA_URL: ${RELAYDESK_OLLAMA_URL:-http://host.docker.internal:11434}
-      RELAYDESK_OLLAMA_MODEL: ${RELAYDESK_OLLAMA_MODEL:-llama3.2:3b}
+      DESKHAND_DB_PATH: /data/deskhand.db
+      DESKHAND_INTERNAL_KEY: ${DESKHAND_INTERNAL_KEY:?Run the setup script first}
+      DESKHAND_PORTAL_KEY: ${DESKHAND_PORTAL_KEY:-}
+      DESKHAND_N8N_URL: http://n8n:5678
+      DESKHAND_EDITOR_URL: http://localhost:${DESKHAND_N8N_PORT:-15678}
+      DESKHAND_OLLAMA_URL: ${DESKHAND_OLLAMA_URL:-http://host.docker.internal:11434}
+      DESKHAND_OLLAMA_MODEL: ${DESKHAND_OLLAMA_MODEL:-llama3.2:3b}
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: ["desk_data:/data"]
     healthcheck:
       test:
         [
           "CMD",
-          "/srv/relaydesk/.venv/bin/python",
+          "/srv/deskhand/.venv/bin/python",
           "-c",
           "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')",
         ]
@@ -28,19 +28,19 @@ services:
       retries: 12
 
   worker:
-    image: relaydesk-desk
-    command: ["/srv/relaydesk/.venv/bin/python", "-m", "app.worker"]
+    image: deskhand-desk
+    command: ["/srv/deskhand/.venv/bin/python", "-m", "app.worker"]
     restart: unless-stopped
     environment:
-      RELAYDESK_DB_PATH: /data/relaydesk.db
-      RELAYDESK_INTERNAL_KEY: ${RELAYDESK_INTERNAL_KEY}
-      RELAYDESK_N8N_URL: http://n8n:5678
+      DESKHAND_DB_PATH: /data/deskhand.db
+      DESKHAND_INTERNAL_KEY: ${DESKHAND_INTERNAL_KEY}
+      DESKHAND_N8N_URL: http://n8n:5678
     volumes: ["desk_data:/data"]
     depends_on:
       desk: {condition: service_healthy}
       n8n: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "/srv/relaydesk/.venv/bin/python", "-m", "app.worker", "--health"]
+      test: ["CMD", "/srv/deskhand/.venv/bin/python", "-m", "app.worker", "--health"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -48,13 +48,13 @@ services:
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.48.7
     restart: unless-stopped
-    ports: ["127.0.0.1:${RELAYDESK_N8N_PORT:-15678}:5678"]
+    ports: ["127.0.0.1:${DESKHAND_N8N_PORT:-15678}:5678"]
     environment:
       N8N_HOST: localhost
       N8N_PORT: 5678
       N8N_PROTOCOL: http
-      N8N_EDITOR_BASE_URL: http://localhost:${RELAYDESK_N8N_PORT:-15678}
-      WEBHOOK_URL: http://localhost:${RELAYDESK_N8N_PORT:-15678}/
+      N8N_EDITOR_BASE_URL: http://localhost:${DESKHAND_N8N_PORT:-15678}
+      WEBHOOK_URL: http://localhost:${DESKHAND_N8N_PORT:-15678}/
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Run the setup script first}
       N8N_SECURE_COOKIE: "false"
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
@@ -67,15 +67,15 @@ services:
       EXECUTIONS_DATA_MAX_AGE: "168"
       GENERIC_TIMEZONE: Asia/Kolkata
       TZ: Asia/Kolkata
-      RELAYDESK_INTERNAL_KEY: ${RELAYDESK_INTERNAL_KEY}
-      RELAYDESK_OLLAMA_URL: ${RELAYDESK_OLLAMA_URL:-http://host.docker.internal:11434}
-      RELAYDESK_OLLAMA_MODEL: ${RELAYDESK_OLLAMA_MODEL:-llama3.2:3b}
-      RELAYDESK_MAILBOX_NAMESPACE: ${RELAYDESK_MAILBOX_NAMESPACE:-support-inbox}
+      DESKHAND_INTERNAL_KEY: ${DESKHAND_INTERNAL_KEY}
+      DESKHAND_OLLAMA_URL: ${DESKHAND_OLLAMA_URL:-http://host.docker.internal:11434}
+      DESKHAND_OLLAMA_MODEL: ${DESKHAND_OLLAMA_MODEL:-llama3.2:3b}
+      DESKHAND_MAILBOX_NAMESPACE: ${DESKHAND_MAILBOX_NAMESPACE:-support-inbox}
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./workflows:/opt/relaydesk/workflows:ro
-      - ./scripts:/opt/relaydesk/scripts:ro
+      - ./workflows:/opt/deskhand/workflows:ro
+      - ./scripts:/opt/deskhand/scripts:ro
     healthcheck:
       test:
         [

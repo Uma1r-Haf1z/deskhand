@@ -1,4 +1,4 @@
-# RelayDesk 2.0
+# Deskhand 2.0
 
 [![Version](https://img.shields.io/badge/version-2.0.0-4263ee)](pyproject.toml)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776ab)](pyproject.toml)
@@ -14,7 +14,7 @@ Employees describe an IT issue by typing or dictating in the browser. Requests e
 
 This is an original capstone with a built-in browser/voice portal — it requires no Telegram or third-party chat account. The optional IMAP email workflow remains disabled until configured.
 
-![RelayDesk 2.0 operator dashboard](docs/screenshots/desktop.jpg)
+![Deskhand 2.0 operator dashboard](docs/screenshots/desktop.jpg)
 
 ---
 
@@ -43,7 +43,7 @@ flowchart LR
     LLM["Local Ollama LLM (llama3.2:3b)"]
     Mail["Optional IMAP Mailbox"]
 
-    Sys(("0.0<br/>RelayDesk 2.0<br/>Support Operations System"))
+    Sys(("0.0<br/>Deskhand 2.0<br/>Support Operations System"))
 
     Emp -->|"Text or dictated IT issue<br/>(location, requester, mode)"| Sys
     Sys -->|"Live job stage updates,<br/>reviewed response & TTS audio"| Emp
@@ -134,7 +134,7 @@ flowchart TB
 ## Project Structure
 
 ```text
-relaydesk/
+deskhand/
 ├── app/
 │   ├── main.py              # FastAPI app factory, security middleware, REST & internal endpoints
 │   ├── store.py             # SQLite WAL persistence (tickets, audit, outbox, knowledge, revision)
@@ -169,7 +169,7 @@ relaydesk/
 ├── docs/
 │   ├── DFD.md               # Level 0, Level 1 & Level 2 Data Flow Diagrams + data dictionary
 │   ├── ARCHITECTURE.md      # System boundaries, retrieval, approval semantics & guard limits
-│   ├── V2-PLAN.md           # RelayDesk 2.0 upgrade plan & review focus
+│   ├── V2-PLAN.md           # Deskhand 2.0 upgrade plan & review focus
 │   ├── VERIFICATION.md      # Full automated, live integration & browser verification record
 │   ├── EVALUATION.md        # Evaluation methodology & results
 │   ├── DEMO.md              # Five-minute live demonstration & viva Q&A guide
@@ -207,7 +207,7 @@ Open:
 
 The launcher generates an ignored `.env` with random local keys, imports encrypted credentials into n8n without printing secrets, builds the service image, starts `desk`, `worker`, and `n8n`, and waits until all containers report healthy. Re-running it preserves your volumes, tickets, and workflow edits.
 
-> **Custom ports:** Edit `RELAYDESK_PORT` and `RELAYDESK_N8N_PORT` in `.env`, then re-run the launcher.
+> **Custom ports:** Edit `DESKHAND_PORT` and `DESKHAND_N8N_PORT` in `.env`, then re-run the launcher.
 
 ### Stop / Resume Without Losing Data
 
@@ -248,7 +248,7 @@ docker compose --profile local-model up -d ollama
 docker compose exec ollama ollama pull llama3.2:3b
 ```
 
-Then set `RELAYDESK_OLLAMA_URL=http://ollama:11434` in `.env` and re-run the launcher. Change `RELAYDESK_OLLAMA_MODEL` to swap to another tool-capable Ollama model.
+Then set `DESKHAND_OLLAMA_URL=http://ollama:11434` in `.env` and re-run the launcher. Change `DESKHAND_OLLAMA_MODEL` to swap to another tool-capable Ollama model.
 
 ---
 
@@ -258,7 +258,7 @@ Then set `RELAYDESK_OLLAMA_URL=http://ollama:11434` in `.env` and re-run the lau
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/api/health` | Cached operations snapshot (n8n handshake, worker heartbeat, Ollama readiness, RAG index stats) |
-| `POST` | `/api/integrations/check` | Force live authenticated handshake with n8n (`RelayDeskStatus01`) and Ollama check |
+| `POST` | `/api/integrations/check` | Force live authenticated handshake with n8n (`DeskhandStatus01`) and Ollama check |
 | `POST` | `/api/jobs` | Enqueue a sanitized support report for durable worker processing (`202 Accepted`) |
 | `GET` | `/api/jobs` / `/api/jobs/{id}` | List recent jobs & worker metrics, or inspect a job with its full stage event timeline |
 | `POST` | `/api/jobs/{id}/retry` | Requeue a failed job for another bounded 3-attempt retry cycle |
@@ -289,7 +289,7 @@ Ordinary startup preserves edits you make directly in the n8n canvas. To intenti
 ```sh
 node scripts/build-workflows.mjs
 docker compose stop n8n
-docker compose run --rm --no-deps --entrypoint node n8n /opt/relaydesk/scripts/n8n-init.mjs --refresh-core
+docker compose run --rm --no-deps --entrypoint node n8n /opt/deskhand/scripts/n8n-init.mjs --refresh-core
 docker compose up -d --wait desk n8n worker
 ```
 
@@ -323,7 +323,7 @@ uv run python scripts/verify-boundaries.py
 
 ## Security & Local Access Boundaries
 
-- Ports bind strictly to `127.0.0.1` (local single-user workspace). Set `RELAYDESK_PORTAL_KEY` in `.env` for an optional shared-key gate (`X-Portal-Key`); this is not a multi-tenant production login system.
+- Ports bind strictly to `127.0.0.1` (local single-user workspace). Set `DESKHAND_PORTAL_KEY` in `.env` for an optional shared-key gate (`X-Portal-Key`); this is not a multi-tenant production login system.
 - Webhook ingress uses **30-second HS256 JWTs**; reusable secrets are never sent to n8n triggers.
 - Limited secret redaction runs before enqueueing and again inside n8n; full execution retention is disabled (`saveDataSuccessExecution: "none"`, `saveDataErrorExecution: "none"`). Do not submit real passwords or sensitive personal data.
 - Keep a private backup of `.env` and named Docker volumes (`desk_data`, `n8n_data`); `N8N_ENCRYPTION_KEY` is required to recover encrypted n8n credentials.
@@ -334,7 +334,7 @@ uv run python scripts/verify-boundaries.py
 
 - [Data Flow Diagrams — Level 0, Level 1 & Level 2 (DFD)](docs/DFD.md)
 - [Architecture & System Boundaries](docs/ARCHITECTURE.md)
-- [RelayDesk 2.0 Upgrade Plan](docs/V2-PLAN.md)
+- [Deskhand 2.0 Upgrade Plan](docs/V2-PLAN.md)
 - [Verification Record & Limits](docs/VERIFICATION.md)
 - [Evaluation Results](docs/EVALUATION.md)
 - [Five-Minute Demo & Viva Q&A Guide](docs/DEMO.md)
@@ -345,4 +345,4 @@ uv run python scripts/verify-boundaries.py
 
 ## License
 
-Original RelayDesk code is licensed under the [MIT License](LICENSE). n8n, Ollama, model weights, and third-party dependencies retain their respective licenses. Included support procedures are fictional demo material and must be replaced before use with real employees.
+Original Deskhand code is licensed under the [MIT License](LICENSE). n8n, Ollama, model weights, and third-party dependencies retain their respective licenses. Included support procedures are fictional demo material and must be replaced before use with real employees.

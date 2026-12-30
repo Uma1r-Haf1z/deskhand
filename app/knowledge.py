@@ -3,7 +3,7 @@ from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from rank_bm25 import BM25Okapi
 
-STOP = set("the a an i my is are was has have with for to of on in and or it this that can how do does not please help me issue problem support fictional relaydesk procedure".split())
+STOP = set("the a an i my is are was has have with for to of on in and or it this that can how do does not please help me issue problem support fictional deskhand procedure".split())
 
 
 def tokens(text):

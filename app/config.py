@@ -2,8 +2,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="RELAYDESK_", env_file=".env", extra="ignore")
-    db_path: str = "data/relaydesk.db"
+    model_config = SettingsConfigDict(env_prefix="DESKHAND_", env_file=".env", extra="ignore")
+    db_path: str = "data/deskhand.db"
     internal_key: str = ""
     portal_key: str = ""
     n8n_url: str = "http://127.0.0.1:15678"

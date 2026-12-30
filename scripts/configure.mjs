@@ -8,9 +8,9 @@ if (fs.existsSync(target)) {
   if (process.argv.includes("--rotate-internal")) {
     let content = fs.readFileSync(target, "utf8");
     const line =
-      "RELAYDESK_INTERNAL_KEY=" + crypto.randomBytes(32).toString("hex");
-    content = /^RELAYDESK_INTERNAL_KEY=/m.test(content)
-      ? content.replace(/^RELAYDESK_INTERNAL_KEY=.*$/m, line)
+      "DESKHAND_INTERNAL_KEY=" + crypto.randomBytes(32).toString("hex");
+    content = /^DESKHAND_INTERNAL_KEY=/m.test(content)
+      ? content.replace(/^DESKHAND_INTERNAL_KEY=.*$/m, line)
       : content + "\n" + line + "\n";
     fs.writeFileSync(target, content, { mode: 0o600 });
     console.log(
@@ -21,13 +21,13 @@ if (fs.existsSync(target)) {
   fs.writeFileSync(
     target,
     [
-      `RELAYDESK_INTERNAL_KEY=${crypto.randomBytes(32).toString("hex")}`,
+      `DESKHAND_INTERNAL_KEY=${crypto.randomBytes(32).toString("hex")}`,
       `N8N_ENCRYPTION_KEY=${crypto.randomBytes(32).toString("hex")}`,
-      "RELAYDESK_PORT=18080",
-      "RELAYDESK_N8N_PORT=15678",
-      "RELAYDESK_OLLAMA_URL=http://host.docker.internal:11434",
-      "RELAYDESK_OLLAMA_MODEL=llama3.2:3b",
-      "RELAYDESK_PORTAL_KEY=",
+      "DESKHAND_PORT=18080",
+      "DESKHAND_N8N_PORT=15678",
+      "DESKHAND_OLLAMA_URL=http://host.docker.internal:11434",
+      "DESKHAND_OLLAMA_MODEL=llama3.2:3b",
+      "DESKHAND_PORTAL_KEY=",
       "",
     ].join("\n"),
     { mode: 0o600, flag: "wx" },

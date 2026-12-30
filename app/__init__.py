@@ -1,1 +1,1 @@
-"""RelayDesk support services. Workflow orchestration lives in n8n."""
+"""Deskhand support services. Workflow orchestration lives in n8n."""

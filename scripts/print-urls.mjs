@@ -12,8 +12,8 @@ const config = Object.fromEntries(
 const port = (name, fallback) =>
   /^\d+$/.test(config[name] || "") ? config[name] : fallback;
 console.log(
-  `RelayDesk portal: http://localhost:${port("RELAYDESK_PORT", "18080")}`,
+  `Deskhand portal: http://localhost:${port("DESKHAND_PORT", "18080")}`,
 );
 console.log(
-  `n8n editor: http://localhost:${port("RELAYDESK_N8N_PORT", "15678")} — create your owner account on first visit.`,
+  `n8n editor: http://localhost:${port("DESKHAND_N8N_PORT", "15678")} — create your owner account on first visit.`,
 );

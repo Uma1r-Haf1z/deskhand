@@ -186,7 +186,7 @@ export function draft(context) {
     };
   const source = citations[0];
   const sentences = source.excerpt
-    .replace(/Fictional RelayDesk procedure\.\s*/g, "")
+    .replace(/Fictional Deskhand procedure\.\s*/g, "")
     .split(/(?<=[.!?])\s+/)
     .filter((s) => s.length > 12);
   const steps = sentences.slice(0, 3).map((s) => s.slice(0, 700));

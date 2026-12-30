@@ -298,8 +298,8 @@ test('redaction covers metadata and does not expand a maximum-length report',()=
 });
 
 test('bootstrap resumes a pending publication without resetting ordinary existing flows',()=>{
-  const existing=['RelayDeskIntake01','RelayDeskHandoff1','RelayDeskEmail01','RelayDeskStatus01'];
+  const existing=['DeskhandIntake01','DeskhandHandoff1','DeskhandEmail01','DeskhandStatus01'];
   assert.equal(bootstrapPlan(existing).length,0);
-  const pending=bootstrapPlan(existing,false,['RelayDeskIntake01']);
-  assert.deepEqual(pending.map(flow=>flow.id),['RelayDeskIntake01']);
+  const pending=bootstrapPlan(existing,false,['DeskhandIntake01']);
+  assert.deepEqual(pending.map(flow=>flow.id),['DeskhandIntake01']);
 });

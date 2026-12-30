@@ -38,7 +38,7 @@ def create_app(settings=None):
     queue = JobQueue(store)
     index = KnowledgeIndex(store)
     operations = Operations(cfg, queue, index)
-    app = FastAPI(title="RelayDesk operations service", version="2.0.0")
+    app = FastAPI(title="Deskhand operations service", version="2.0.0")
     app.state.store, app.state.settings = store, cfg
     app.state.queue = queue
     app.state.index = index
@@ -122,11 +122,11 @@ def create_app(settings=None):
 
     @app.post("/api/reports")
     async def report(body: Report):
-        return await n8n("relaydesk-intake", body.model_dump())
+        return await n8n("deskhand-intake", body.model_dump())
 
     @app.post("/internal/email-report", dependencies=[Depends(internal)])
     async def email_report(body: Report):
-        return await n8n("relaydesk-intake", {**body.model_dump(), "channel": "email"})
+        return await n8n("deskhand-intake", {**body.model_dump(), "channel": "email"})
 
     @app.post("/internal/tickets", dependencies=[Depends(internal)])
     def save_ticket(body: TicketIn):
@@ -175,11 +175,11 @@ def create_app(settings=None):
 
     @app.post("/api/automations/run")
     async def run_handoff():
-        return await n8n("relaydesk-handoff", {})
+        return await n8n("deskhand-handoff", {})
 
     @app.get("/api/export")
     def export():
-        return {"project": "RelayDesk", "tickets": [store.get(t["id"]) for t in store.list_tickets()], "outbox": store.outbox(limit=None), "knowledge": store.documents()}
+        return {"project": "Deskhand", "tickets": [store.get(t["id"]) for t in store.list_tickets()], "outbox": store.outbox(limit=None), "knowledge": store.documents()}
 
     @app.get("/")
     def root():

@@ -12,7 +12,7 @@ from .transport import invoke_n8n
 
 async def execute(queue, settings, job, client=None):
     try:
-        result = await invoke_n8n(settings, "relaydesk-intake", {**job["payload"], "job_token": job["run_token"]}, client)
+        result = await invoke_n8n(settings, "deskhand-intake", {**job["payload"], "job_token": job["run_token"]}, client)
         ticket_id = result.get("id")
         if not isinstance(ticket_id, str):
             raise ValueError("n8n did not return a ticket")
@@ -41,7 +41,7 @@ async def serve():
                 job = queue.claim(worker_id, lease=max(settings.request_timeout+45, 300))
                 if job:
                     await execute(queue, settings, job, client)
-                    print(f"RelayDesk worker: {job['id']} processed", flush=True)
+                    print(f"Deskhand worker: {job['id']} processed", flush=True)
                 else:
                     await asyncio.sleep(1)
     finally:

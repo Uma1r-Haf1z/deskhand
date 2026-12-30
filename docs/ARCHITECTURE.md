@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  User[Browser text or speech] --> Portal[RelayDesk portal / Jobs API]
+  User[Browser text or speech] --> Portal[Deskhand portal / Jobs API]
   Portal --> Queue[(SQLite durable job queue)]
   Queue --> Worker[Independent Docker worker]
   Worker --> Hook[n8n authenticated intake webhook]
@@ -62,9 +62,9 @@ Procedure text is chunked with a 160-character overlap and ranked by a versioned
 
 ## Local access and data
 
-Operator ports bind to `127.0.0.1`. The default portal is a single-user local development workspace; set `RELAYDESK_PORTAL_KEY` for an additional shared-key boundary. This is not an employee login system or tenant isolation. Service-to-n8n ingress uses HS256 JWTs valid for 30 seconds. The reusable signing secret is not transmitted to the webhook. Calls back to the data service require a generated header key. n8n credentials are imported at runtime and encrypted using a separate generated encryption key. Workflow exports contain only credential references.
+Operator ports bind to `127.0.0.1`. The default portal is a single-user local development workspace; set `DESKHAND_PORTAL_KEY` for an additional shared-key boundary. This is not an employee login system or tenant isolation. Service-to-n8n ingress uses HS256 JWTs valid for 30 seconds. The reusable signing secret is not transmitted to the webhook. Calls back to the data service require a generated header key. n8n credentials are imported at runtime and encrypted using a separate generated encryption key. Workflow exports contain only credential references.
 
-SQLite and n8n state use separate named Docker volumes. Keep `.env` with a private backup because the encryption key is required to recover n8n credentials. Full execution/progress retention is disabled and old executions are configured for pruning. The pinned n8n release still retains minimal trigger data, so limited secret redaction runs in the proxy before the webhook and again in n8n. Trigger metadata can retain an expiring JWT rather than the reusable secret. Optional IMAP trigger data can contain raw mail; use a dedicated test mailbox. No deliberate LangSmith tracing is enabled. Browser dictation can depend on a browser-provider service; no audio is uploaded to the RelayDesk backend.
+SQLite and n8n state use separate named Docker volumes. Keep `.env` with a private backup because the encryption key is required to recover n8n credentials. Full execution/progress retention is disabled and old executions are configured for pruning. The pinned n8n release still retains minimal trigger data, so limited secret redaction runs in the proxy before the webhook and again in n8n. Trigger metadata can retain an expiring JWT rather than the reusable secret. Optional IMAP trigger data can contain raw mail; use a dedicated test mailbox. No deliberate LangSmith tracing is enabled. Browser dictation can depend on a browser-provider service; no audio is uploaded to the Deskhand backend.
 
 ## Guard limits
 

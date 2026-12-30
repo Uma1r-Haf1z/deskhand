@@ -13,6 +13,9 @@ services:
       DESKHAND_EDITOR_URL: http://localhost:${DESKHAND_N8N_PORT:-15678}
       DESKHAND_OLLAMA_URL: ${DESKHAND_OLLAMA_URL:-http://host.docker.internal:11434}
       DESKHAND_OLLAMA_MODEL: ${DESKHAND_OLLAMA_MODEL:-llama3.2:3b}
+      DESKHAND_URGENT_HOURS: ${DESKHAND_URGENT_HOURS:-4}
+      DESKHAND_HIGH_HOURS: ${DESKHAND_HIGH_HOURS:-24}
+      DESKHAND_NORMAL_HOURS: ${DESKHAND_NORMAL_HOURS:-72}
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: ["desk_data:/data"]
     healthcheck:

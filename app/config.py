@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,3 +13,10 @@ class Settings(BaseSettings):
     ollama_model: str = "llama3.2:3b"
     seed_demo: bool = True
     request_timeout: float = 240
+    urgent_hours: float = Field(default=4, gt=0)
+    high_hours: float = Field(default=24, gt=0)
+    normal_hours: float = Field(default=72, gt=0)
+
+    @property
+    def deadline_hours(self):
+        return {"urgent": self.urgent_hours, "high": self.high_hours, "normal": self.normal_hours}

@@ -8,6 +8,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import Settings
+from .deadlines import deadline
+from .history import past_fixes
 from .corpus import DOCUMENTS, SAMPLE_REPORTS
 from .retrieval import KnowledgeIndex
 from .jobs import JobQueue
@@ -114,11 +116,12 @@ def create_app(settings=None):
 
     @app.get("/api/tickets")
     def tickets():
-        return {"tickets": store.list_tickets()}
+        return {"tickets": [t | deadline(t, cfg.deadline_hours) for t in store.list_tickets()]}
 
     @app.get("/api/tickets/{ticket_id}")
     def ticket(ticket_id: str):
-        return store.get(ticket_id)
+        found = store.get(ticket_id)
+        return found | deadline(found, cfg.deadline_hours) | {"past_fixes": past_fixes(found, store.solved_tickets())}
 
     @app.post("/api/reports")
     async def report(body: Report):
@@ -134,11 +137,13 @@ def create_app(settings=None):
 
     @app.post("/api/tickets/{ticket_id}/approve")
     def approve(ticket_id: str, body: Approval):
-        return store.approve(ticket_id, body.version, body.response)
+        store.approve(ticket_id, body.version, body.response)
+        return ticket(ticket_id)
 
     @app.post("/api/tickets/{ticket_id}/resolve")
     def resolve(ticket_id: str, body: Resolution):
-        return store.resolve(ticket_id, body.version, body.note)
+        store.resolve(ticket_id, body.version, body.note)
+        return ticket(ticket_id)
 
     @app.get("/api/knowledge")
     def knowledge():

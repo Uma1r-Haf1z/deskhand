@@ -108,6 +108,16 @@ class Store:
         with self.connect() as db:
             return [self._unpack(row) for row in db.execute("SELECT * FROM tickets ORDER BY created_at DESC")]
 
+    def solved_tickets(self):
+        """Resolved requests with the note their operator left."""
+        with self.connect() as db:
+            rows = db.execute("""
+                SELECT tickets.*, audit.detail AS resolution_note FROM tickets
+                JOIN audit ON audit.ticket_id = tickets.id AND audit.action = 'resolved'
+                WHERE tickets.status = 'resolved'
+            """)
+            return [self._unpack(row) | {"resolution_note": row["resolution_note"]} for row in rows]
+
     def get(self, ticket_id):
         with self.connect() as db:
             row = db.execute("SELECT * FROM tickets WHERE id=?", (ticket_id,)).fetchone()

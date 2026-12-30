@@ -158,17 +158,26 @@ function time(date) {
     timeStyle: "short",
   });
 }
+const deadlineTone = { overdue: "rose", due_soon: "amber", missed: "rose", met: "mint", on_track: "neutral" };
+function deadlineText(t) {
+  if (t.deadline === "met") return "Solved in time";
+  if (t.deadline === "missed") return "Solved late";
+  const minutes = Math.round(Math.abs(new Date(t.due_at) - Date.now()) / 60000);
+  const span = minutes < 60 ? `${minutes} min` : minutes < 2880 ? `${Math.round(minutes / 60)} h` : `${Math.round(minutes / 1440)} days`;
+  return t.deadline === "overdue" ? `${span} overdue` : `${span} left`;
+}
+const deadlineTag = (t) => tag(deadlineText(t), deadlineTone[t.deadline]);
 function empty(title, detail, which = "inbox") {
   return `<div class="empty"><span data-icon="${which}">${icon(which)}</span><strong>${e(title)}</strong>${e(detail)}</div>`;
 }
 function row(t) {
-  return `<button class="request-row" data-ticket="${e(t.id)}"><span class="category-icon ${e(t.category)}">${icon(t.category)}</span><span class="request-info"><span class="request-title">${e(t.summary)}</span><span class="request-meta"><span>${e(t.id)}</span><span>·</span><span>${e(t.requester)}</span><span>·</span><span>${e(t.location || "Location needed")}</span></span></span><span class="request-side">${statusTag(t.status)}<small>${relative(t.updated_at)}</small></span></button>`;
+  return `<button class="request-row" data-ticket="${e(t.id)}"><span class="category-icon ${e(t.category)}">${icon(t.category)}</span><span class="request-info"><span class="request-title">${e(t.summary)}</span><span class="request-meta"><span>${e(t.id)}</span><span>·</span><span>${e(t.requester)}</span><span>·</span><span>${e(t.location || "Location needed")}</span></span></span><span class="request-side">${statusTag(t.status)}${deadlineTag(t)}</span></button>`;
 }
 function renderOverview() {
  const pending=state.tickets.filter(t=>t.status==='needs_review'),resolved=state.tickets.filter(t=>t.status==='resolved'),grounded=state.tickets.filter(t=>t.grounded);
- $('#stats').innerHTML=[['Active requests',state.tickets.length-resolved.length,'Across all support services','inbox',''],['Awaiting approval',pending.length,'Your next decisions','shield','violet'],['Resolved requests',resolved.length,'Confirmed by an operator','check','mint'],['Evidence attached',`${grounded.length}/${state.tickets.length}`,'With traceable source citations','book','']].map(([label,value,note,ic,color])=>`<article class="stat ${color}"><div class="stat-top"><span>${label}</span>${icon(ic)}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></article>`).join('');
+ $('#stats').innerHTML=[['Active requests',state.tickets.length-resolved.length,`${state.tickets.filter(t=>t.deadline==='overdue').length} overdue`,'inbox',''],['Awaiting approval',pending.length,'Your next decisions','shield','violet'],['Resolved requests',resolved.length,'Confirmed by an operator','check','mint'],['Evidence attached',`${grounded.length}/${state.tickets.length}`,'With traceable source citations','book','']].map(([label,value,note,ic,color])=>`<article class="stat ${color}"><div class="stat-top"><span>${label}</span>${icon(ic)}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></article>`).join('');
  $('#review-count').textContent=pending.length;
- $('#attention-list').innerHTML=pending.slice(0,5).map(row).join('')||empty('You’re all caught up.','New drafts will appear here when they are ready for review.');
+ $('#attention-list').innerHTML=[...pending].sort((a,b)=>a.due_at.localeCompare(b.due_at)).slice(0,5).map(row).join('')||empty('You’re all caught up.','New drafts will appear here when they are ready for review.');
  const activeJob=state.jobs.find(j=>j.state==='running');
  const liveStageMap={classifying:'01',retrieving:'02',drafting:'03',reviewing:'04'};
  const activeNum=activeJob?liveStageMap[activeJob.stage]:null;
@@ -188,6 +197,7 @@ function renderQueue() {
     "": state.tickets.length,
     needs_review: state.tickets.filter((t) => t.status === "needs_review").length,
     approved: state.tickets.filter((t) => t.status === "approved").length,
+    overdue: state.tickets.filter((t) => t.deadline === "overdue").length,
     resolved: state.tickets.filter((t) => t.status === "resolved").length,
   };
   const pillBox = $("#status-pills");
@@ -196,6 +206,7 @@ function renderQueue() {
       ["", "All requests"],
       ["needs_review", "Needs review"],
       ["approved", "Approved"],
+      ["overdue", "Overdue"],
       ["resolved", "Resolved"],
     ]
       .map(
@@ -206,14 +217,14 @@ function renderQueue() {
   }
   const list = state.tickets.filter(
     (t) =>
-      (!status || t.status === status) &&
+      (!status || t.status === status || t.deadline === status) &&
       (!category || t.category === category) &&
       `${t.id} ${t.summary} ${t.text} ${t.requester} ${t.location}`
         .toLowerCase()
         .includes(q),
   );
   $("#queue-table").innerHTML = list.length
-    ? `<div class="table-wrap"><table><thead><tr><th>Request</th><th>Service</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead><tbody>${list.map((t) => `<tr><td><button data-ticket="${e(t.id)}">${e(t.summary)}</button><span class="table-id">${e(t.id)} · ${e(t.requester)}</span></td><td><span class="category-icon ${e(t.category)}">${icon(t.category)}</span>${e(labels[t.category])}</td><td>${tag(labels[t.priority], t.priority === "urgent" ? "rose" : t.priority === "high" ? "amber" : "neutral")}</td><td>${statusTag(t.status)}</td><td>${relative(t.updated_at)}</td></tr>`).join("")}</tbody></table></div>`
+    ? `<div class="table-wrap"><table><thead><tr><th>Request</th><th>Service</th><th>Priority</th><th>Status</th><th>Deadline</th><th>Updated</th></tr></thead><tbody>${list.map((t) => `<tr><td><button data-ticket="${e(t.id)}">${e(t.summary)}</button><span class="table-id">${e(t.id)} · ${e(t.requester)}</span></td><td><span class="category-icon ${e(t.category)}">${icon(t.category)}</span>${e(labels[t.category])}</td><td>${tag(labels[t.priority], t.priority === "urgent" ? "rose" : t.priority === "high" ? "amber" : "neutral")}</td><td>${statusTag(t.status)}</td><td>${deadlineTag(t)}</td><td>${relative(t.updated_at)}</td></tr>`).join("")}</tbody></table></div>`
     : empty(
         "No matching requests.",
         "Try another search or clear the filters.",
@@ -337,6 +348,7 @@ function renderDetail() {
   const tabButtons = [
     ["response", "Response"],
     ["evidence", "Evidence", t.citations.length],
+    ["fixes", "Past fixes", t.past_fixes.length],
     ["agents", "Agent trail", t.trace.length],
     ["audit", "History", t.audit.length],
   ]
@@ -361,6 +373,15 @@ function renderDetail() {
           "The workflow abstained from giving unsupported troubleshooting advice.",
           "book",
         );
+  if (state.tab === "fixes")
+    body = t.past_fixes.length
+      ? t.past_fixes
+          .map(
+            (f) =>
+              `<article class="evidence-result"><h3>${e(f.summary)}</h3><p class="microcopy">${e(f.id)} · ${e(labels[f.category])} · Solved ${relative(f.resolved_at)}</p><p>${e(f.fix)}</p><button class="text-button" data-ticket="${e(f.id)}">Open request</button></article>`,
+          )
+          .join("")
+      : empty("No similar solved requests.", "Once requests like this are resolved, their fixes will appear here.", "check");
   if (state.tab === "agents")
     body =
       `<p class="muted">${t.execution_id ? `n8n execution ${e(t.execution_id)} · ` : ""}${e(labels[t.mode_used] || t.mode_used)}. Model traces show summaries, not hidden reasoning.</p>` +
@@ -378,7 +399,7 @@ function renderDetail() {
       )
       .join("");
   $("#detail-content").innerHTML =
-    `<div class="detail-top"><span class="detail-id">${e(t.id)}</span><button class="icon-button" data-close="detail-dialog" aria-label="Close request details">${icon("close")}</button></div><h2 class="detail-title">${e(t.summary)}</h2><div class="detail-tags">${statusTag(t.status)}${tag(labels[t.category])}${tag(labels[t.priority], t.priority === "urgent" ? "rose" : t.priority === "high" ? "amber" : "neutral")}${tag(labels[t.mode_used] || t.mode_used, t.mode_used === "live" ? "violet" : "neutral")}</div><div class="detail-report"><span class="tiny-kicker">ORIGINAL REQUEST</span><p>${e(t.text)}</p><small>${e(t.requester)} · ${e(t.location || "Location needed")} · ${time(t.created_at)}</small></div><div class="detail-tabs" role="tablist" aria-label="Request information">${tabButtons}</div><div class="detail-body" role="tabpanel">${body}</div>`;
+    `<div class="detail-top"><span class="detail-id">${e(t.id)}</span><button class="icon-button" data-close="detail-dialog" aria-label="Close request details">${icon("close")}</button></div><h2 class="detail-title">${e(t.summary)}</h2><div class="detail-tags">${statusTag(t.status)}${deadlineTag(t)}${tag(labels[t.category])}${tag(labels[t.priority], t.priority === "urgent" ? "rose" : t.priority === "high" ? "amber" : "neutral")}${tag(labels[t.mode_used] || t.mode_used, t.mode_used === "live" ? "violet" : "neutral")}</div><div class="detail-report"><span class="tiny-kicker">ORIGINAL REQUEST</span><p>${e(t.text)}</p><small>${e(t.requester)} · ${e(t.location || "Location needed")} · ${time(t.created_at)}</small></div><div class="detail-tabs" role="tablist" aria-label="Request information">${tabButtons}</div><div class="detail-body" role="tabpanel">${body}</div>`;
   if (t.status === "approved" && state.tab === "response")
     $(".detail-actions").insertAdjacentHTML(
       "beforebegin",
